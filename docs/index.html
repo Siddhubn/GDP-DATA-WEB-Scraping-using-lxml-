@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GDP Data Scraping — Extract top economies from Wikipedia into CSV</title>
+  <meta name="description" content="A Python script that scrapes a Wayback Machine snapshot of Wikipedia GDP tables with pandas and lxml, then writes top5.csv and Largest Economies.csv.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="canonical" href="https://siddhubn.github.io/GDP-DATA-WEB-Scraping-using-lxml-/">
+  <meta property="og:title" content="GDP Data Scraping">
+  <meta property="og:description" content="A Python script that scrapes a Wayback Machine snapshot of Wikipedia GDP tables with pandas and lxml, then writes top5.csv and Largest Economies.csv.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://siddhubn.github.io/GDP-DATA-WEB-Scraping-using-lxml-/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#content">GDP Data Scraping</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="#what">What it is</a></li>
+          <li><a href="#used">Where it's used</a></li>
+          <li><a href="#run">Run locally</a></li>
+          <li><a href="#stack">Tech stack</a></li>
+          <li><a href="#future">Future scope</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="content">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">Python · pandas · lxml</p>
+          <h1 id="content" tabindex="-1">GDP Data Scraping</h1>
+          <p class="tagline">Pull country GDP tables from a fixed Wikipedia snapshot and save them as CSV files.</p>
+          <ul class="badges" aria-label="Technologies">
+            <li>Python</li>
+            <li>pandas</li>
+            <li>numpy</li>
+            <li>lxml</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-github" href="https://github.com/Siddhubn/GDP-DATA-WEB-Scraping-using-lxml-">View on GitHub</a>
+          </div>
+        </div>
+        <aside class="hero-aside">
+          <svg class="mark" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <rect x="18" y="28" width="124" height="104" stroke="#ffffff" stroke-width="3"/>
+            <path d="M18 52h124M18 76h124M18 100h124M50 28v104M98 28v104" stroke="#2a2a2a" stroke-width="2"/>
+            <rect x="18" y="28" width="124" height="24" fill="#e10600"/>
+            <g fill="#ffffff">
+              <rect x="28" y="36" width="14" height="8"/>
+              <rect x="58" y="36" width="22" height="8"/>
+              <rect x="106" y="36" width="22" height="8"/>
+            </g>
+            <g fill="#a3a3a3">
+              <rect x="28" y="60" width="14" height="6"/>
+              <rect x="58" y="60" width="28" height="6"/>
+              <rect x="106" y="60" width="18" height="6"/>
+              <rect x="28" y="84" width="14" height="6"/>
+              <rect x="58" y="84" width="22" height="6"/>
+              <rect x="106" y="84" width="14" height="6"/>
+              <rect x="28" y="108" width="14" height="6"/>
+              <rect x="58" y="108" width="26" height="6"/>
+              <rect x="106" y="108" width="16" height="6"/>
+            </g>
+          </svg>
+          <dl class="aside-facts">
+            <div>
+              <dt>Source</dt>
+              <dd>Wayback snapshot, 2023-09-02</dd>
+            </div>
+            <div>
+              <dt>Table</dt>
+              <dd>pandas <code>tables[3]</code></dd>
+            </div>
+            <div>
+              <dt>Outputs</dt>
+              <dd><code>top5.csv</code>, economies CSV</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="what" aria-labelledby="what-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">01</p>
+          <h2 id="what-heading">What it is</h2>
+        </div>
+        <div class="prose">
+          <p><code>gdp_project.py</code> is a short Python script for a junior data-engineer exercise. It loads HTML tables from a Wayback Machine copy of Wikipedia’s list of countries by nominal GDP, keeps the third table, and writes cleaned rows to CSV.</p>
+          <p>The fixed URL in the script is <code>https://web.archive.org/web/20230902185326/https://en.wikipedia.org/wiki/List_of_countries_by_GDP_%28nominal%29</code>. Warnings from pandas and related libraries are silenced at the top of the file.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Top five with regions</h3>
+            <p>The first block keeps columns 0–2 and rows 1–5 as <code>Country</code>, <code>UN Regions</code>, and <code>GDP Value</code>. Values are cast to int, divided by 1000, rounded to 2 decimals with numpy, and written to <code>./top5.csv</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Largest economies list</h3>
+            <p>The second block keeps columns 0 and 2 and rows 1–15, names them <code>Country</code> and <code>GDP(Million USD)</code>, converts the figures the same way (rounded to 4 decimals), and calls <code>df.to_csv('./Largest Economies.csv')</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Column renames in code</h3>
+            <p>Both blocks call <code>df.rename(...)</code> for billion-USD headers, but the return value is not assigned back to <code>df</code>. The committed CSVs still use the earlier column names.</p>
+          </article>
+          <article class="card">
+            <h3>Committed sample outputs</h3>
+            <p>The repo includes <code>top5.csv</code> and <code>Largest_Economies.csv</code> (underscore in the checked-in name). The README links those files as the top-5 and top-15 results.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="used" aria-labelledby="used-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">02</p>
+          <h2 id="used-heading">Where it's used</h2>
+        </div>
+        <div class="prose">
+          <p>The README frames this as a hiring-style task: build a script that extracts large economies by GDP from a public page and stores them for later use. You run it on your own machine; there is no web server or hosted API in the repo.</p>
+        </div>
+        <div class="split-grid">
+          <article class="card">
+            <h3>Learning web scraping with pandas</h3>
+            <p>Practice <code>pd.read_html</code>, column selection, type casts, and writing CSV without standing up a scraper framework.</p>
+          </article>
+          <article class="card">
+            <h3>A fixed historical snapshot</h3>
+            <p>The Wayback URL keeps the table shape stable for the exercise instead of chasing live Wikipedia edits.</p>
+          </article>
+          <article class="card">
+            <h3>Small CSV deliverables</h3>
+            <p>Hand someone <code>top5.csv</code> or the larger economies file when they only need country names and GDP figures.</p>
+          </article>
+          <article class="card">
+            <h3>Jupyter or a plain shell</h3>
+            <p>The README shows both <code>!pip install</code> in a notebook and <code>pip install</code> in a Windows shell for the same packages.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="run" aria-labelledby="run-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">03</p>
+          <h2 id="run-heading">Run it locally</h2>
+        </div>
+        <div class="prose">
+          <h3>Prerequisites</h3>
+          <ul class="plain-list">
+            <li>Python with <code>pip</code> available.</li>
+            <li>Network access so <code>pd.read_html</code> can fetch the Wayback URL.</li>
+            <li>No environment variables. The script hardcodes the URL and output paths.</li>
+          </ul>
+        </div>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Clone</p>
+            <div class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-clone" aria-label="Copy clone commands">
+              <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+              <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+            </button>
+            <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-clone">git clone https://github.com/Siddhubn/GDP-DATA-WEB-Scraping-using-lxml-.git
+cd GDP-DATA-WEB-Scraping-using-lxml-</code></pre>
+        </div>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Install (shell)</p>
+            <div class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-install" aria-label="Copy install commands">
+              <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+              <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+            </button>
+            <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-install">pip install numpy pandas
+pip install lxml</code></pre>
+        </div>
+        <p>In Jupyter, the README uses the same packages with <code>!pip install numpy pandas</code> and <code>!pip install lxml</code>. There is no <code>requirements.txt</code> in the repo.</p>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Run the script</p>
+            <div class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-run" aria-label="Copy run command">
+              <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+              <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+            </button>
+            <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-run">python gdp_project.py</code></pre>
+        </div>
+        <p>That writes <code>./top5.csv</code> and <code>./Largest Economies.csv</code> (space in the filename the script uses). The README does not spell out this run command; <code>gdp_project.py</code> is the only application file.</p>
+      </div>
+    </section>
+
+    <section class="section" id="stack" aria-labelledby="stack-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">04</p>
+          <h2 id="stack-heading">Tech stack</h2>
+        </div>
+        <ul class="stack">
+          <li>
+            <strong>Python</strong>
+            <p>Single script at <code>gdp_project.py</code>. MIT-licensed per <code>LICENSE</code>.</p>
+          </li>
+          <li>
+            <strong>pandas</strong>
+            <p><code>pd.read_html</code> loads the page tables; the script keeps <code>tables[3]</code>, slices rows and columns, and calls <code>to_csv</code>.</p>
+          </li>
+          <li>
+            <strong>numpy</strong>
+            <p><code>np.round</code> rounds GDP figures after dividing by 1000 (2 decimals for the top-five path, 4 for the larger list).</p>
+          </li>
+          <li>
+            <strong>lxml</strong>
+            <p>Imported in the script and listed in the README so pandas can parse the HTML tables.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="future" aria-labelledby="future-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">05</p>
+          <h2 id="future-heading">Future scope</h2>
+        </div>
+        <div class="prose">
+          <p>These are the next steps already implied by the code and the docs, not a new product plan.</p>
+        </div>
+        <ol class="steps">
+          <li>Assign the results of both <code>df.rename(...)</code> calls (or use <code>inplace=True</code>) so the CSV headers match the billion-USD names the script intends.</li>
+          <li>Align the second output path: the script writes <code>./Largest Economies.csv</code>, the repo keeps <code>Largest_Economies.csv</code>, and the README mentions <code>Largest_economies.csv</code>.</li>
+          <li>Reconcile the README scenario (top 10 economies, 2 decimal places) with the script, which keeps rows 1–15 and rounds that path to 4 decimals.</li>
+          <li>Add a <code>requirements.txt</code> for <code>numpy</code>, <code>pandas</code>, and <code>lxml</code> so install does not depend only on the README snippets.</li>
+          <li>Fix the README labels that call the economy CSVs “Leading Companies.”</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built by <a href="https://github.com/Siddhubn">Siddharth B N</a></p>
+    </div>
+  </footer>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <path d="M16 8V5H4v12h3" fill="none" stroke="currentColor" stroke-width="1.75"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+  </svg>
+  <script src="script.js"></script>
+</body>
+</html>
